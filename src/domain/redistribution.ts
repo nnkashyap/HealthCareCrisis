@@ -6,8 +6,8 @@ import {
   SCORE_WEIGHT_URGENCY,
   SCORE_WEIGHT_WASTE_SAVED,
   TARGET_RECIPIENT_COVERAGE_DAYS,
-} from './constants';
-import { diffDaysIso } from './forecasting';
+} from './constants.ts';
+import { diffDaysIso } from './forecasting.ts';
 import type {
   BatchExpiryAssessment,
   Facility,
@@ -17,7 +17,7 @@ import type {
   StockoutForecast,
   TransferConstraints,
   TransferProposal,
-} from './types';
+} from './types.ts';
 
 export interface RedistributionInput {
   facilities: readonly Facility[];

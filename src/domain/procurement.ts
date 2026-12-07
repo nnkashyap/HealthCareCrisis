@@ -1,14 +1,14 @@
 import {
   SERVICE_LEVEL_Z_SCORE,
   TARGET_REPLENISHMENT_CYCLE_DAYS,
-} from './constants';
+} from './constants.ts';
 import type {
   Medicine,
   PendingPurchaseOrder,
   ProcurementRecommendation,
   StockoutForecast,
   TransferProposal,
-} from './types';
+} from './types.ts';
 
 function makePairKey(facilityId: string, medicineId: string): string {
   return `${facilityId}::${medicineId}`;

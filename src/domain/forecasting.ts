@@ -12,7 +12,7 @@ import {
   WEIGHT_BASELINE_30_DAYS,
   WEIGHT_MEDIUM_14_DAYS,
   WEIGHT_RECENT_7_DAYS,
-} from './constants';
+} from './constants.ts';
 import type {
   DailyConsumptionRecord,
   DepletionPoint,
@@ -21,7 +21,7 @@ import type {
   Medicine,
   RiskLevel,
   StockoutForecast,
-} from './types';
+} from './types.ts';
 
 /**
  * Parses an ISO-8601 date string (YYYY-MM-DD) into UTC midnight milliseconds.

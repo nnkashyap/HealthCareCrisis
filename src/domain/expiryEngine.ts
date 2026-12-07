@@ -2,15 +2,15 @@ import {
   DEFAULT_MIN_SAFE_DISPENSING_DAYS,
   FEFO_PRIORITY_MAX_DAYS,
   FEFO_PRIORITY_MIN_DAYS,
-} from './constants';
-import { diffDaysIso } from './forecasting';
+} from './constants.ts';
+import { diffDaysIso } from './forecasting.ts';
 import type {
   BatchExpiryAssessment,
   ExpiryAction,
   Facility,
   InventoryBatch,
   Medicine,
-} from './types';
+} from './types.ts';
 
 /**
  * Simulates First-Expired, First-Out (FEFO) consumption across active batches

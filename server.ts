@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { supplyRepository } from './src/data/repository';
+import { supplyRepository } from './src/data/repository.ts';
 import {
   AssistantQuerySchema,
   EmergencyTransferRequestSchema,
@@ -11,14 +12,14 @@ import {
   ResetDatasetSchema,
   SimulationRequestSchema,
   TransferDecisionSchema,
-} from './src/domain/schemas';
-import { generateSupplyAssistantReply } from './src/services/aiAssistant';
+} from './src/domain/schemas.ts';
+import { generateSupplyAssistantReply } from './src/services/aiAssistant.ts';
 import {
   canApproveTransfers,
   canMutateFacilityInventory,
   resolveRequestRole,
   TokenBucketRateLimiter,
-} from './src/services/security';
+} from './src/services/security.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -334,13 +335,16 @@ export function createApp(): express.Express {
 async function startServer(): Promise<void> {
   const app = createApp();
   const port = Number(process.env.PORT ?? 3000);
-  const isProd = process.env.NODE_ENV === 'production';
+  const distDir = path.resolve(__dirname, 'dist');
+  const distIndex = path.join(distDir, 'index.html');
+  const useStaticDist =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.NODE_ENV !== 'development' && fs.existsSync(distIndex));
 
-  if (isProd) {
-    const distDir = path.resolve(__dirname, 'dist');
+  if (useStaticDist) {
     app.use(express.static(distDir));
-    app.get('/{*splat}', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.get('*', (_req: Request, res: Response) => {
+      res.sendFile(distIndex);
     });
   } else {
     const { createServer: createViteServer } = await import('vite');

@@ -1,6 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import type { IntelligenceSnapshot } from '../domain/types';
-import { inspectAssistantSafety, sanitizeUserText } from './security';
+import type { IntelligenceSnapshot } from '../domain/types.ts';
+import { inspectAssistantSafety, sanitizeUserText } from './security.ts';
 
 export interface AssistantResponse {
   answer: string;

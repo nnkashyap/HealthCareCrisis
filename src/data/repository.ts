@@ -1,10 +1,10 @@
-import { createReferenceScenarioDataset } from './referenceScenario';
-import { createRegionalNetworkDataset } from './regionalNetwork';
+import { createReferenceScenarioDataset } from './referenceScenario.ts';
+import { createRegionalNetworkDataset } from './regionalNetwork.ts';
 import {
   computeIntelligenceSnapshot,
   DEFAULT_SIMULATION_PARAMS,
-} from '../domain/engine';
-import { addDaysIso } from '../domain/forecasting';
+} from '../domain/engine.ts';
+import { addDaysIso } from '../domain/forecasting.ts';
 import type {
   AuditEntry,
   DatasetBundle,
@@ -13,7 +13,7 @@ import type {
   TransferProposal,
   UserRole,
   WhatIfSimulationParams,
-} from '../domain/types';
+} from '../domain/types.ts';
 
 interface DatasetRuntimeState {
   dataset: DatasetBundle;

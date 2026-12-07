@@ -1,6 +1,6 @@
-import { DEFAULT_REFERENCE_DATE } from '../domain/constants';
-import { addDaysIso } from '../domain/forecasting';
-import type { DatasetBundle, DailyConsumptionRecord, RouteEdge } from '../domain/types';
+import { DEFAULT_REFERENCE_DATE } from '../domain/constants.ts';
+import { addDaysIso } from '../domain/forecasting.ts';
+import type { DatasetBundle, DailyConsumptionRecord, RouteEdge } from '../domain/types.ts';
 
 function constantSeries(dailyRate: number, days = 30): number[] {
   return Array.from({ length: days }, () => dailyRate);

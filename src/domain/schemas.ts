@@ -5,7 +5,7 @@ import {
   MAX_LEAD_TIME_DELTA_DAYS,
   MAX_SIMULATION_MULTIPLIER,
   MIN_SIMULATION_MULTIPLIER,
-} from './constants';
+} from './constants.ts';
 
 export const DatasetIdSchema = z.enum(['reference', 'regional']);
 export const UserRoleSchema = z.enum(['COORDINATOR', 'PHARMACIST']);

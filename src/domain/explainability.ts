@@ -4,7 +4,7 @@ import type {
   ProcurementRecommendation,
   StockoutForecast,
   TransferProposal,
-} from './types';
+} from './types.ts';
 
 /**
  * Generates a ranked Action Priority Queue with deterministic causal telemetry

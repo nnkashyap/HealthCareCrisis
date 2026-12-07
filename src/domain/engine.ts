@@ -1,8 +1,8 @@
-import { simulateFefoExpiry } from './expiryEngine';
-import { buildPriorityActionQueue } from './explainability';
-import { computeStockoutForecast } from './forecasting';
-import { computeProcurementPlan } from './procurement';
-import { generateRedistributionProposals } from './redistribution';
+import { simulateFefoExpiry } from './expiryEngine.ts';
+import { buildPriorityActionQueue } from './explainability.ts';
+import { computeStockoutForecast } from './forecasting.ts';
+import { computeProcurementPlan } from './procurement.ts';
+import { generateRedistributionProposals } from './redistribution.ts';
 import type {
   AuditEntry,
   BatchExpiryAssessment,
@@ -15,7 +15,7 @@ import type {
   TransferProposal,
   UserRole,
   WhatIfSimulationParams,
-} from './types';
+} from './types.ts';
 
 export const DEFAULT_SIMULATION_PARAMS: WhatIfSimulationParams = {
   active: false,

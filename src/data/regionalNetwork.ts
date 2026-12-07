@@ -1,5 +1,5 @@
-import { DEFAULT_REFERENCE_DATE } from '../domain/constants';
-import { addDaysIso } from '../domain/forecasting';
+import { DEFAULT_REFERENCE_DATE } from '../domain/constants.ts';
+import { addDaysIso } from '../domain/forecasting.ts';
 import type {
   DailyConsumptionRecord,
   DatasetBundle,
@@ -8,7 +8,7 @@ import type {
   Medicine,
   PendingPurchaseOrder,
   RouteEdge,
-} from '../domain/types';
+} from '../domain/types.ts';
 
 function makeTrendSeries(base: number, last7Multiplier = 1.0, jitterSeed = 1): number[] {
   return Array.from({ length: 30 }, (_, idx) => {

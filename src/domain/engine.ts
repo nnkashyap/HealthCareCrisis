@@ -1,6 +1,7 @@
 import { simulateFefoExpiry } from './expiryEngine.ts';
 import { buildPriorityActionQueue } from './explainability.ts';
 import { computeStockoutForecast } from './forecasting.ts';
+import { computeQuickHash, makePairKey, round1, round2 } from './math.ts';
 import { computeProcurementPlan } from './procurement.ts';
 import { generateRedistributionProposals } from './redistribution.ts';
 import type {
@@ -26,10 +27,6 @@ export const DEFAULT_SIMULATION_PARAMS: WhatIfSimulationParams = {
   supplierLeadTimeDeltaDays: 0,
   disableColdChainFacilityId: null,
 };
-
-function makePairKey(facilityId: string, medicineId: string): string {
-  return `${facilityId}::${medicineId}`;
-}
 
 /**
  * Computes a complete, deterministic supply intelligence snapshot in a single
@@ -105,7 +102,10 @@ export function computeIntelligenceSnapshot(params: {
   }
 
   // Identify most urgent shortage facility per medicine to guide FEFO redistribution recommendations
-  const shortageFacilityByMedicine = new Map<string, { facilityId: string; facilityName: string }>();
+  const shortageFacilityByMedicine = new Map<
+    string,
+    { facilityId: string; facilityName: string }
+  >();
   for (const medicine of dataset.medicines) {
     let bestShortage: StockoutForecast | null = null;
     for (const facility of effectiveFacilities) {
@@ -231,7 +231,7 @@ export function computeIntelligenceSnapshot(params: {
 
   // Role-based view scoping for Pharmacist persona
   const activeFacilityId =
-    role === 'PHARMACIST' ? scopedFacilityId ?? effectiveFacilities[0]?.id ?? null : null;
+    role === 'PHARMACIST' ? (scopedFacilityId ?? effectiveFacilities[0]?.id ?? null) : null;
 
   const scopedForecasts = activeFacilityId
     ? forecasts.filter((f) => f.facilityId === activeFacilityId)
@@ -334,21 +334,4 @@ export function computeIntelligenceSnapshot(params: {
     auditTrail: [...auditTrail],
     stateHash,
   };
-}
-
-function computeQuickHash(str: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < str.length; i += 1) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16);
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

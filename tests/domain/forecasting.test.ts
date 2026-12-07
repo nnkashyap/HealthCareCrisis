@@ -38,7 +38,10 @@ test('applies Demand Trend Multiplier when 7-day average surges >15% above 30-da
 
   assert.equal(burn.avg7Day, 4);
   assert.ok(burn.trendDeltaPct > 15, `expected trendDeltaPct > 15, got ${burn.trendDeltaPct}`);
-  assert.ok(burn.trendMultiplier > 1.0, `expected trendMultiplier > 1, got ${burn.trendMultiplier}`);
+  assert.ok(
+    burn.trendMultiplier > 1.0,
+    `expected trendMultiplier > 1, got ${burn.trendMultiplier}`
+  );
   assert.ok(burn.effectiveDailyBurn > burn.weightedDailyBurn);
 });
 

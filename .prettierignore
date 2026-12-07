@@ -1,0 +1,5 @@
+dist
+node_modules
+.playwright-cli
+package-lock.json
+public/assets

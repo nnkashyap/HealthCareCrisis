@@ -9,7 +9,9 @@ test('FEFO engine detects exact 22.5 at-risk units on Facility B Batch BX-402 (M
   const dataset = createReferenceScenarioDataset();
   const facB = dataset.facilities.find((f) => f.id === 'fac-b')!;
   const medX = dataset.medicines.find((m) => m.id === 'med-x')!;
-  const batches = dataset.batches.filter((b) => b.facilityId === 'fac-b' && b.medicineId === 'med-x');
+  const batches = dataset.batches.filter(
+    (b) => b.facilityId === 'fac-b' && b.medicineId === 'med-x'
+  );
 
   const results = simulateFefoExpiry({
     facility: facB,
@@ -38,7 +40,9 @@ test('FEFO engine detects exact 15.0 at-risk units on Facility A Batch AY-101 (M
   const dataset = createReferenceScenarioDataset();
   const facA = dataset.facilities.find((f) => f.id === 'fac-a')!;
   const medY = dataset.medicines.find((m) => m.id === 'med-y')!;
-  const batches = dataset.batches.filter((b) => b.facilityId === 'fac-a' && b.medicineId === 'med-y');
+  const batches = dataset.batches.filter(
+    (b) => b.facilityId === 'fac-a' && b.medicineId === 'med-y'
+  );
 
   const results = simulateFefoExpiry({
     facility: facA,

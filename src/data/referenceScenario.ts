@@ -199,18 +199,55 @@ export function createReferenceScenarioDataset(): DatasetBundle {
   ];
 
   const routes: RouteEdge[] = [
-    { fromFacilityId: 'fac-a', toFacilityId: 'fac-b', distanceKm: 28, transitDays: 1, supportsColdChain: true },
-    { fromFacilityId: 'fac-b', toFacilityId: 'fac-a', distanceKm: 28, transitDays: 1, supportsColdChain: true },
-    { fromFacilityId: 'fac-a', toFacilityId: 'fac-c', distanceKm: 34, transitDays: 1, supportsColdChain: true },
-    { fromFacilityId: 'fac-c', toFacilityId: 'fac-a', distanceKm: 34, transitDays: 1, supportsColdChain: true },
-    { fromFacilityId: 'fac-b', toFacilityId: 'fac-c', distanceKm: 24, transitDays: 1, supportsColdChain: true },
-    { fromFacilityId: 'fac-c', toFacilityId: 'fac-b', distanceKm: 24, transitDays: 1, supportsColdChain: true },
+    {
+      fromFacilityId: 'fac-a',
+      toFacilityId: 'fac-b',
+      distanceKm: 28,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
+    {
+      fromFacilityId: 'fac-b',
+      toFacilityId: 'fac-a',
+      distanceKm: 28,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
+    {
+      fromFacilityId: 'fac-a',
+      toFacilityId: 'fac-c',
+      distanceKm: 34,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
+    {
+      fromFacilityId: 'fac-c',
+      toFacilityId: 'fac-a',
+      distanceKm: 34,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
+    {
+      fromFacilityId: 'fac-b',
+      toFacilityId: 'fac-c',
+      distanceKm: 24,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
+    {
+      fromFacilityId: 'fac-c',
+      toFacilityId: 'fac-b',
+      distanceKm: 24,
+      transitDays: 1,
+      supportsColdChain: true,
+    },
   ];
 
   return {
     id: 'reference',
     name: 'Reference Scenario (A/B/C)',
-    description: '3-facility verification scenario across Medicines X, Y, and Z with exact FEFO expiry and cold-chain matching.',
+    description:
+      '3-facility verification scenario across Medicines X, Y, and Z with exact FEFO expiry and cold-chain matching.',
     referenceDate: ref,
     facilities,
     medicines,

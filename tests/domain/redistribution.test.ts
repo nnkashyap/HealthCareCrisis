@@ -78,7 +78,11 @@ test('blocks cold-chain transfers when recipient lacks cold-chain storage or rou
   const blocked = snapshot.transferProposals.find(
     (p) => p.medicineId === 'med-y' && p.toFacilityId === 'fac-b'
   );
-  assert.equal(blocked, undefined, 'Cold-chain transfer to non-cold-chain facility must be blocked');
+  assert.equal(
+    blocked,
+    undefined,
+    'Cold-chain transfer to non-cold-chain facility must be blocked'
+  );
 });
 
 test('never drains donor below donor safety stock threshold', () => {

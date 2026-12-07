@@ -32,7 +32,9 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
   const rows = useMemo(
     () =>
       onlyReorders
-        ? snapshot.procurementPlan.filter((r) => r.needsReorder || r.savingsFromRedistributionUsd > 0)
+        ? snapshot.procurementPlan.filter(
+            (r) => r.needsReorder || r.savingsFromRedistributionUsd > 0
+          )
         : snapshot.procurementPlan,
     [snapshot.procurementPlan, onlyReorders]
   );
@@ -45,7 +47,8 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
             Intelligent Procurement Planner
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Statistical Reorder Points (95% service level, Z = 1.65) calculated net of internal transfers and FEFO expiry deductions.
+            Statistical Reorder Points (95% service level, Z = 1.65) calculated net of internal
+            transfers and FEFO expiry deductions.
           </p>
         </div>
 
@@ -64,9 +67,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
       <section aria-label="Procurement Budget Comparison">
         <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-5">
-            <p className="text-xs font-medium text-slate-600">
-              Cost Without Redistribution
-            </p>
+            <p className="text-xs font-medium text-slate-600">Cost Without Redistribution</p>
             <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-700">
               ${summary.withoutRedist.toLocaleString()}
             </p>
@@ -76,9 +77,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
           </div>
 
           <div className="p-5">
-            <p className="text-xs font-medium text-slate-600">
-              Net Order Cost With MedBridge
-            </p>
+            <p className="text-xs font-medium text-slate-600">Net Order Cost With MedBridge</p>
             <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900">
               ${summary.withRedist.toLocaleString()}
             </p>
@@ -116,14 +115,30 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
           </caption>
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-              <th scope="col" className="px-4 py-3">Facility &amp; Medicine</th>
-              <th scope="col" className="px-4 py-3 text-right">Usable</th>
-              <th scope="col" className="px-4 py-3 text-right">Net Transfers</th>
-              <th scope="col" className="px-4 py-3 text-right">Expiring</th>
-              <th scope="col" className="px-4 py-3 text-right">Net Effective</th>
-              <th scope="col" className="px-4 py-3 text-right">ROP (Lead)</th>
-              <th scope="col" className="px-4 py-3 text-right">Recommended PO</th>
-              <th scope="col" className="px-4 py-3 text-right">Savings</th>
+              <th scope="col" className="px-4 py-3">
+                Facility &amp; Medicine
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Usable
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Net Transfers
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Expiring
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Net Effective
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                ROP (Lead)
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Recommended PO
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Savings
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -136,7 +151,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
                 >
                   <th scope="row" className="px-4 py-3.5 align-top font-normal">
                     <p className="font-medium text-slate-900">{row.medicineName}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">{row.facilityName}</p>
+                    <p className="mt-0.5 text-xs text-slate-600">{row.facilityName}</p>
                   </th>
                   <td className="px-4 py-3.5 align-top text-right font-mono text-xs tabular-nums text-slate-700">
                     {row.usableStock}
@@ -148,7 +163,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
                           ? 'font-semibold text-emerald-700'
                           : netTransfer < 0
                             ? 'text-sky-800'
-                            : 'text-slate-400'
+                            : 'text-slate-600'
                       }
                     >
                       {netTransfer > 0 ? `+${netTransfer}` : netTransfer}
@@ -162,7 +177,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
                   </td>
                   <td className="px-4 py-3.5 align-top text-right font-mono text-xs tabular-nums text-slate-700 whitespace-nowrap">
                     {row.reorderPoint}u{' '}
-                    <span className="text-slate-500">({row.supplierLeadTimeDays}d)</span>
+                    <span className="text-slate-600">({row.supplierLeadTimeDays}d)</span>
                   </td>
                   <td className="px-4 py-3.5 align-top text-right font-mono text-xs tabular-nums whitespace-nowrap">
                     {row.needsReorder ? (
@@ -170,7 +185,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
                         <p className="font-semibold text-red-700">
                           Order {row.recommendedOrderQty}u
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-slate-600">
                           ${row.estimatedOrderCostUsd.toLocaleString()}
                         </p>
                       </div>
@@ -184,7 +199,7 @@ export function ProcurementView({ snapshot }: ProcurementViewProps) {
                         ${row.savingsFromRedistributionUsd.toLocaleString()}
                       </span>
                     ) : (
-                      <span className="text-slate-400">$0</span>
+                      <span className="text-slate-600">$0</span>
                     )}
                   </td>
                 </tr>

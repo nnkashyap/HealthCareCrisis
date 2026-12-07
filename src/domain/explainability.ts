@@ -96,7 +96,8 @@ export function buildPriorityActionQueue(params: {
           `Batch contains ${batch.quantity} units valued at $${batch.atRiskValueUsd.toLocaleString()} (expiry ${batch.expiryDate}).`,
         ],
         citations: [`${batch.facilityName} / Batch ${batch.batchId} (exp ${batch.expiryDate})`],
-        expectedImpact: 'Prevents unsafe dispensing of near-expired stock and initiates supplier credit return.',
+        expectedImpact:
+          'Prevents unsafe dispensing of near-expired stock and initiates supplier credit return.',
       },
     });
   }

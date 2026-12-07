@@ -1,16 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Activity,
-  ArrowRightLeft,
-  CalendarClock,
-  LayoutDashboard,
-  Menu,
-  MessageSquareText,
-  RotateCcw,
-  ShoppingCart,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   DatasetId,
   IntelligenceSnapshot,
@@ -26,6 +14,9 @@ import {
   submitSimulation,
   submitTransferDecision,
 } from './lib/api';
+import { useFocusTrap } from './hooks/useFocusTrap';
+import { NAV_ITEMS, Sidebar, type ActivePage } from './components/layout/Sidebar';
+import { TopHeader } from './components/layout/TopHeader';
 import { OverviewView } from './components/dashboard/OverviewView';
 import { ForecastsView } from './components/forecasts/ForecastsView';
 import { ExpiryView } from './components/expiry/ExpiryView';
@@ -34,16 +25,6 @@ import { ProcurementView } from './components/procurement/ProcurementView';
 import { SimulatorDrawer } from './components/drawers/SimulatorDrawer';
 import { AssistantDrawer } from './components/drawers/AssistantDrawer';
 import { ExplainModal } from './components/ui/ExplainModal';
-
-type ActivePage = 'overview' | 'forecasts' | 'expiry' | 'transfers' | 'procurement';
-
-const NAV_ITEMS: { id: ActivePage; label: string; Icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Command Center', Icon: LayoutDashboard },
-  { id: 'forecasts', label: 'Stockout Forecasts', Icon: Activity },
-  { id: 'expiry', label: 'Expiry & FEFO', Icon: CalendarClock },
-  { id: 'transfers', label: 'Redistribution Hub', Icon: ArrowRightLeft },
-  { id: 'procurement', label: 'Procurement Planner', Icon: ShoppingCart },
-];
 
 export default function App() {
   const [dataset, setDataset] = useState<DatasetId>('reference');
@@ -65,8 +46,31 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [liveStatus, setLiveStatus] = useState('');
 
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+
   const announce = useCallback((msg: string) => {
     setLiveStatus(msg);
+  }, []);
+
+  const closeMobileNav = useCallback(() => {
+    setMobileNavOpen(false);
+  }, []);
+
+  useFocusTrap(mobileNavOpen, mobileNavRef, closeMobileNav);
+
+  const applyFetchedSnapshot = useCallback((data: IntelligenceSnapshot, facId: string) => {
+    setSnapshot(data);
+    const validFac = data.facilities.some((f) => f.id === facId)
+      ? facId
+      : (data.facilities[0]?.id ?? '');
+    if (validFac !== facId) setScopedFacilityId(validFac);
+
+    setSelectedFacilityId((prev) =>
+      data.facilities.some((f) => f.id === prev) ? prev : (data.facilities[0]?.id ?? '')
+    );
+    setSelectedMedicineId((prev) =>
+      data.medicines.some((m) => m.id === prev) ? prev : (data.medicines[0]?.id ?? '')
+    );
   }, []);
 
   const loadSnapshot = useCallback(
@@ -79,20 +83,7 @@ export default function App() {
           role: activeRole,
           facilityId: activeRole === 'PHARMACIST' ? facId : null,
         });
-        setSnapshot(data);
-
-        // Keep facility/medicine selections valid when switching datasets
-        const validFac = data.facilities.some((f) => f.id === facId)
-          ? facId
-          : data.facilities[0]?.id ?? '';
-        if (validFac !== facId) setScopedFacilityId(validFac);
-
-        setSelectedFacilityId((prev) =>
-          data.facilities.some((f) => f.id === prev) ? prev : data.facilities[0]?.id ?? ''
-        );
-        setSelectedMedicineId((prev) =>
-          data.medicines.some((m) => m.id === prev) ? prev : data.medicines[0]?.id ?? ''
-        );
+        applyFetchedSnapshot(data, facId);
       } catch (err) {
         setLoadError(
           err instanceof Error ? err.message : 'Unable to load supply intelligence telemetry.'
@@ -101,12 +92,35 @@ export default function App() {
         setLoading(false);
       }
     },
-    []
+    [applyFetchedSnapshot]
   );
 
   useEffect(() => {
-    void loadSnapshot(dataset, role, scopedFacilityId);
-  }, [dataset, role, scopedFacilityId, loadSnapshot]);
+    let cancelled = false;
+    fetchIntelligenceSnapshot({
+      dataset,
+      role,
+      facilityId: role === 'PHARMACIST' ? scopedFacilityId : null,
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setLoadError(null);
+        applyFetchedSnapshot(data, scopedFacilityId);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setLoadError(
+          err instanceof Error ? err.message : 'Unable to load supply intelligence telemetry.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dataset, role, scopedFacilityId, applyFetchedSnapshot]);
 
   const handleDatasetChange = (nextDataset: DatasetId) => {
     setDataset(nextDataset);
@@ -153,7 +167,7 @@ export default function App() {
       reason,
     });
     setSnapshot(res.snapshot);
-    announce(`Rejected transfer proposal and recorded reason in audit trail.`);
+    announce('Rejected transfer proposal and recorded reason in audit trail.');
   };
 
   const handleEmergencyRequest = async (params: {
@@ -189,7 +203,6 @@ export default function App() {
 
   const handleApplySimulation = async (sim: WhatIfSimulationParams) => {
     const res = await submitSimulation({ dataset, role, simulation: sim });
-    // Re-fetch scoped snapshot if Pharmacist
     if (role === 'PHARMACIST') {
       await loadSnapshot(dataset, role, scopedFacilityId);
     } else {
@@ -234,174 +247,17 @@ export default function App() {
     }
   };
 
-  const activePageTitle =
-    NAV_ITEMS.find((n) => n.id === activePage)?.label ?? 'Command Center';
+  const activePageTitle = NAV_ITEMS.find((n) => n.id === activePage)?.label ?? 'Command Center';
+  const scopedFacilityShortName =
+    snapshot?.facilities.find((f) => f.id === scopedFacilityId)?.shortName ?? 'Local';
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between">
-      <div>
-        {/* Brand Wordmark (single clean line) */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-          <button
-            type="button"
-            onClick={() => {
-              setActivePage('overview');
-              setMobileNavOpen(false);
-            }}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap"
-          >
-            MedBridge AI
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(false)}
-            aria-label="Close navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 lg:hidden"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Primary Navigation */}
-        <nav aria-label="Primary" className="space-y-1 px-3 py-4">
-          {NAV_ITEMS.map(({ id, label, Icon }) => {
-            const active = activePage === id;
-            const badgeCount =
-              id === 'transfers' && snapshot
-                ? snapshot.kpis.pendingTransferProposals
-                : null;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setActivePage(id);
-                  setMobileNavOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-teal-50 text-teal-900'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      active ? 'text-teal-800' : 'text-slate-500'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{label}</span>
-                </span>
-                {badgeCount !== null && badgeCount > 0 && (
-                  <span className="font-mono text-xs font-semibold tabular-nums text-teal-800">
-                    {badgeCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Operational Context Controls */}
-        <div className="space-y-4 border-t border-slate-200 px-4 py-5">
-          <div>
-            <label
-              htmlFor="dataset-switcher"
-              className="block text-xs font-semibold text-slate-700"
-            >
-              Simulation Dataset
-            </label>
-            <select
-              id="dataset-switcher"
-              value={dataset}
-              onChange={(e) => handleDatasetChange(e.target.value as DatasetId)}
-              className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900"
-            >
-              <option value="reference">Reference Scenario (A/B/C)</option>
-              <option value="regional">Regional Network (6 Facilities)</option>
-            </select>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold text-slate-700">
-              Operational Persona (RBAC)
-            </p>
-            <div
-              className="mt-1.5 grid grid-cols-2 gap-1 rounded-md bg-slate-100 p-1"
-              role="group"
-              aria-label="Switch operational persona"
-            >
-              <button
-                type="button"
-                aria-pressed={role === 'COORDINATOR'}
-                onClick={() => handleRoleChange('COORDINATOR')}
-                className={`rounded px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  role === 'COORDINATOR'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Coordinator
-              </button>
-              <button
-                type="button"
-                aria-pressed={role === 'PHARMACIST'}
-                onClick={() => handleRoleChange('PHARMACIST')}
-                className={`rounded px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  role === 'PHARMACIST'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Pharmacist
-              </button>
-            </div>
-          </div>
-
-          {role === 'PHARMACIST' && snapshot && (
-            <div>
-              <label
-                htmlFor="pharmacist-facility"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                Assigned Facility
-              </label>
-              <select
-                id="pharmacist-facility"
-                value={scopedFacilityId}
-                onChange={(e) => setScopedFacilityId(e.target.value)}
-                className="mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900"
-              >
-                {snapshot.facilities.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.shortName}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Sidebar Footer Actions */}
-      <div className="border-t border-slate-200 p-4">
-        <button
-          type="button"
-          onClick={() => void handleReset()}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Reset Scenario Data</span>
-        </button>
-      </div>
-    </div>
-  );
+  const handleNavigate = (page: ActivePage) => {
+    setActivePage(page);
+    setMobileNavOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* WCAG 2.1 AA Skip-to-Content Link */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-teal-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -409,100 +265,78 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Accessible Polite Live Region */}
       <div role="status" aria-live="polite" className="sr-only">
         {liveStatus}
       </div>
 
       <div className="flex min-h-screen">
-        {/* Desktop Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
-          <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
+          <div className="sticky top-0 h-screen overflow-y-auto">
+            <Sidebar
+              activePage={activePage}
+              dataset={dataset}
+              role={role}
+              scopedFacilityId={scopedFacilityId}
+              facilities={snapshot?.facilities ?? []}
+              pendingTransfersCount={snapshot?.kpis.pendingTransferProposals ?? 0}
+              onNavigate={handleNavigate}
+              onDatasetChange={handleDatasetChange}
+              onRoleChange={handleRoleChange}
+              onScopedFacilityChange={setScopedFacilityId}
+              onReset={() => void handleReset()}
+            />
+          </div>
         </aside>
 
-        {/* Mobile Drawer Sidebar */}
         {mobileNavOpen && (
-          <div
-            className="fixed inset-0 z-40 flex bg-slate-900/40 lg:hidden"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setMobileNavOpen(false);
-            }}
-          >
-            <aside className="h-full w-72 border-r border-slate-200 bg-white">
-              {sidebarContent}
-            </aside>
+          <div className="fixed inset-0 z-40 flex lg:hidden">
+            <button
+              type="button"
+              aria-label="Close navigation overlay"
+              onClick={closeMobileNav}
+              className="fixed inset-0 bg-slate-900/40"
+            />
+            <div
+              ref={mobileNavRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Primary navigation"
+              className="relative z-10 h-full w-72 border-r border-slate-200 bg-white"
+            >
+              <Sidebar
+                activePage={activePage}
+                dataset={dataset}
+                role={role}
+                scopedFacilityId={scopedFacilityId}
+                facilities={snapshot?.facilities ?? []}
+                pendingTransfersCount={snapshot?.kpis.pendingTransferProposals ?? 0}
+                onNavigate={handleNavigate}
+                onDatasetChange={handleDatasetChange}
+                onRoleChange={handleRoleChange}
+                onScopedFacilityChange={setScopedFacilityId}
+                onReset={() => void handleReset()}
+                onCloseMobile={closeMobileNav}
+              />
+            </div>
           </div>
         )}
 
-        {/* Workspace Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Workspace Header (Breadcrumb + 2 focused actions) */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen(true)}
-                aria-label="Open navigation menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 lg:hidden"
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              </button>
+          <TopHeader
+            activePageTitle={activePageTitle}
+            dataset={dataset}
+            role={role}
+            scopedFacilityShortName={scopedFacilityShortName}
+            simulationActive={snapshot?.simulation.active ?? false}
+            onOpenMobileNav={() => setMobileNavOpen(true)}
+            onOpenSimulator={() => setSimulatorOpen(true)}
+            onOpenAssistant={() => setAssistantOpen(true)}
+          />
 
-              <div className="min-w-0 truncate text-sm">
-                <span className="hidden font-medium text-slate-500 sm:inline">
-                  MedBridge AI
-                </span>
-                <span
-                  className="mx-2 hidden text-slate-300 sm:inline"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-                <span className="font-semibold text-slate-900">{activePageTitle}</span>
-                <span className="ml-3 hidden text-xs text-slate-500 md:inline">
-                  {dataset === 'reference'
-                    ? 'Reference Scenario (A/B/C)'
-                    : 'Regional Network'}
-                  {' · '}
-                  {role === 'COORDINATOR'
-                    ? 'District Coordinator'
-                    : `Pharmacist (${
-                        snapshot?.facilities.find((f) => f.id === scopedFacilityId)
-                          ?.shortName ?? 'Local'
-                      })`}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSimulatorOpen(true)}
-                aria-label="What-If Simulator"
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 sm:px-3.5 ${
-                  snapshot?.simulation.active
-                    ? 'border-amber-600 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">What-If Simulator</span>
-                <span className="sm:hidden">What-If</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAssistantOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-3 py-2 text-xs font-medium text-white hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 sm:px-3.5"
-              >
-                <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>AI Copilot</span>
-              </button>
-            </div>
-          </header>
-
-          {/* Main Content Viewport */}
-          <main id="main-content" className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main
+            id="main-content"
+            className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+          >
             {loadError ? (
               <div
                 role="alert"
@@ -513,7 +347,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void loadSnapshot(dataset, role, scopedFacilityId)}
-                  className="mt-4 rounded-md bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800"
+                  className="mt-4 min-h-[40px] rounded-md bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800"
                 >
                   Retry
                 </button>
@@ -580,7 +414,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Accessible Modals & Slide-Over Drawers */}
       <ExplainModal
         item={explainItem}
         onClose={() => setExplainItem(null)}

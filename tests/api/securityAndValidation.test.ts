@@ -164,3 +164,46 @@ test('Assistant works deterministically without API key, blocks prompt injection
     assistantRateLimiter.reset();
   }
 });
+
+test('API enforces hardened security headers, HTTP 415 on non-JSON POST, and cross-facility pharmacist RBAC', async () => {
+  await withTestServer(async (baseUrl) => {
+    // 1. Security headers + no-store cache control on API routes
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-dns-prefetch-control'), 'off');
+    assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(healthRes.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
+    assert.ok(healthRes.headers.get('permissions-policy')?.includes('camera=()'));
+    assert.ok(healthRes.headers.get('strict-transport-security')?.includes('max-age='));
+    assert.ok(healthRes.headers.get('content-security-policy')?.includes("default-src 'self'"));
+    assert.ok(healthRes.headers.get('content-security-policy')?.includes("form-action 'self'"));
+    assert.ok(healthRes.headers.get('cache-control')?.includes('no-store'));
+
+    // 2. Non-JSON Content-Type rejected with HTTP 415
+    const wrongTypeRes = await fetch(`${baseUrl}/api/simulate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'not-json',
+    });
+    assert.equal(wrongTypeRes.status, 415);
+
+    // 3. Pharmacist cannot log inventory update for another facility (403 Forbidden)
+    const crossFacilityRes = await fetch(`${baseUrl}/api/inventory`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-role': 'PHARMACIST',
+        'x-user-facility': 'fac-a',
+      },
+      body: JSON.stringify({
+        dataset: 'reference',
+        facilityId: 'fac-b',
+        medicineId: 'med-x',
+        updateType: 'CONSUMPTION_SPIKE',
+        units: 5,
+      }),
+    });
+    assert.equal(crossFacilityRes.status, 403);
+  });
+});

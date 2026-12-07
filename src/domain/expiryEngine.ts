@@ -4,6 +4,7 @@ import {
   FEFO_PRIORITY_MIN_DAYS,
 } from './constants.ts';
 import { diffDaysIso } from './forecasting.ts';
+import { round1, round2 } from './math.ts';
 import type {
   BatchExpiryAssessment,
   ExpiryAction,
@@ -182,12 +183,4 @@ function determineExpiryAction(params: {
     action: 'MONITOR',
     reason: `Healthy shelf life (${daysUntilExpiry}d remaining); fully consumable before expiry.`,
   };
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

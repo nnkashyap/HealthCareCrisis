@@ -89,10 +89,11 @@ export function canMutateFacilityInventory(
  * Sanitizes free-text input by stripping control characters and collapsing whitespace.
  */
 export function sanitizeUserText(raw: string): string {
-  return raw
-    .replace(/[\u0000-\u001F\u007F]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const cleaned = Array.from(raw, (ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : ch;
+  }).join('');
+  return cleaned.replace(/\s+/g, ' ').trim();
 }
 
 const PROMPT_INJECTION_PATTERNS: readonly RegExp[] = [

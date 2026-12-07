@@ -20,7 +20,11 @@ test('computes Reorder Point, Net Effective Stock, and Redistribution Savings ac
   assert.equal(facAMedX.usableStock, 5);
   assert.equal(facAMedX.incomingTransferUnits, 20);
   assert.equal(facAMedX.netEffectiveStock, 25);
-  assert.equal(facAMedX.needsReorder, false, 'Incoming 20u transfer eliminates immediate reorder need');
+  assert.equal(
+    facAMedX.needsReorder,
+    false,
+    'Incoming 20u transfer eliminates immediate reorder need'
+  );
   assert.ok(
     facAMedX.savingsFromRedistributionUsd > 0,
     'Must report procurement savings achieved by internal redistribution'

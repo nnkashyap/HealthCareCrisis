@@ -1,9 +1,6 @@
 import { createReferenceScenarioDataset } from './referenceScenario.ts';
 import { createRegionalNetworkDataset } from './regionalNetwork.ts';
-import {
-  computeIntelligenceSnapshot,
-  DEFAULT_SIMULATION_PARAMS,
-} from '../domain/engine.ts';
+import { computeIntelligenceSnapshot, DEFAULT_SIMULATION_PARAMS } from '../domain/engine.ts';
 import { addDaysIso } from '../domain/forecasting.ts';
 import type {
   AuditEntry,
@@ -28,9 +25,7 @@ const MAX_CACHE_ENTRIES = 24;
 
 function createInitialRuntimeState(datasetId: DatasetId): DatasetRuntimeState {
   const dataset =
-    datasetId === 'reference'
-      ? createReferenceScenarioDataset()
-      : createRegionalNetworkDataset();
+    datasetId === 'reference' ? createReferenceScenarioDataset() : createRegionalNetworkDataset();
 
   return {
     dataset,
@@ -140,7 +135,9 @@ class SupplyRepository {
     modifiedQuantity?: number;
     reason?: string;
     actorLabel: string;
-  }): { ok: true; transfer: TransferProposal; snapshot: IntelligenceSnapshot } | { ok: false; error: string; statusCode: number } {
+  }):
+    | { ok: true; transfer: TransferProposal; snapshot: IntelligenceSnapshot }
+    | { ok: false; error: string; statusCode: number } {
     const state = this.getState(params.datasetId);
     const fullSnapshot = this.getSnapshot({
       datasetId: params.datasetId,
@@ -326,7 +323,9 @@ class SupplyRepository {
     expiryDaysFromNow?: number;
     note?: string;
     actorRole: UserRole;
-  }): { ok: true; snapshot: IntelligenceSnapshot } | { ok: false; error: string; statusCode: number } {
+  }):
+    | { ok: true; snapshot: IntelligenceSnapshot }
+    | { ok: false; error: string; statusCode: number } {
     const state = this.getState(params.datasetId);
     const fac = state.dataset.facilities.find((f) => f.id === params.facilityId);
     const med = state.dataset.medicines.find((m) => m.id === params.medicineId);

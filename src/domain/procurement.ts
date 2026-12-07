@@ -1,7 +1,5 @@
-import {
-  SERVICE_LEVEL_Z_SCORE,
-  TARGET_REPLENISHMENT_CYCLE_DAYS,
-} from './constants.ts';
+import { SERVICE_LEVEL_Z_SCORE, TARGET_REPLENISHMENT_CYCLE_DAYS } from './constants.ts';
+import { makePairKey, round1, round2 } from './math.ts';
 import type {
   Medicine,
   PendingPurchaseOrder,
@@ -9,10 +7,6 @@ import type {
   StockoutForecast,
   TransferProposal,
 } from './types.ts';
-
-function makePairKey(facilityId: string, medicineId: string): string {
-  return `${facilityId}::${medicineId}`;
-}
 
 /**
  * Generates intelligent procurement plans that incorporate demand volatility,
@@ -79,10 +73,7 @@ export function computeProcurementPlan(params: {
     const statisticalSafetyStock = Math.ceil(
       SERVICE_LEVEL_Z_SCORE * fc.dailyDemandStdDev * Math.sqrt(Math.max(1, leadTime))
     );
-    const safetyStockUnits = Math.max(
-      statisticalSafetyStock,
-      Math.ceil(fc.effectiveDailyBurn * 3)
-    );
+    const safetyStockUnits = Math.max(statisticalSafetyStock, Math.ceil(fc.effectiveDailyBurn * 3));
 
     const reorderPoint = Math.ceil(fc.effectiveDailyBurn * leadTime + safetyStockUnits);
     const targetCycleStock = Math.ceil(
@@ -158,12 +149,4 @@ export function computeProcurementPlan(params: {
   });
 
   return recommendations;
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
 }

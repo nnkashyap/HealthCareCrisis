@@ -1,7 +1,7 @@
 {
-  "name": "react-example",
+  "name": "medbridge-ai",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "NODE_ENV=development tsx server.ts",
@@ -9,9 +9,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
+    "lint": "eslint . && tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/domain/*.test.ts tests/api/*.test.ts"
+    "format:check": "prettier --check .",
+    "test": "tsx --test tests/domain/*.test.ts tests/api/*.test.ts tests/a11y/*.test.tsx",
+    "test:coverage": "tsx --test --experimental-test-coverage tests/domain/*.test.ts tests/api/*.test.ts tests/a11y/*.test.tsx"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -28,14 +30,26 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript-eslint": "^8.75.0"
   }
 }

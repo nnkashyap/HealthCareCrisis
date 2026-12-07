@@ -66,10 +66,7 @@ export const SimulationRequestSchema = z
     label: z.string().trim().min(1).max(120),
     targetFacilityId: z.string().min(1).max(64),
     targetMedicineId: z.string().min(1).max(64),
-    demandMultiplier: z
-      .number()
-      .min(MIN_SIMULATION_MULTIPLIER)
-      .max(MAX_SIMULATION_MULTIPLIER),
+    demandMultiplier: z.number().min(MIN_SIMULATION_MULTIPLIER).max(MAX_SIMULATION_MULTIPLIER),
     supplierLeadTimeDeltaDays: z.number().int().min(0).max(MAX_LEAD_TIME_DELTA_DAYS),
     disableColdChainFacilityId: z.string().min(1).max(64).nullable().default(null),
   })

@@ -7,10 +7,7 @@ export type DatasetId = 'reference' | 'regional';
 export type RiskLevel = 'CRITICAL' | 'WARNING' | 'HEALTHY' | 'SURPLUS';
 export type TransferStatus = 'PROPOSED' | 'APPROVED' | 'REJECTED';
 export type ExpiryAction =
-  | 'REDISTRIBUTE_IMMEDIATELY'
-  | 'PRIORITIZE_FEFO'
-  | 'QUARANTINE_RETURN'
-  | 'MONITOR';
+  'REDISTRIBUTE_IMMEDIATELY' | 'PRIORITIZE_FEFO' | 'QUARANTINE_RETURN' | 'MONITOR';
 
 export interface Facility {
   id: string;

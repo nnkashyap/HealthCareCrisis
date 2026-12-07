@@ -281,7 +281,7 @@ export function createRegionalNetworkDataset(): DatasetBundle {
 
       // Inject specific realistic clinical hotspots & surges
       let surge = 1.0;
-      let daysStock = 22;
+      let daysStock: number;
       let shortExpiryBatch: { qty: number; expDays: number } | null = null;
 
       if (fac.id === 'phc-north' && med.id === 'amox-500') {

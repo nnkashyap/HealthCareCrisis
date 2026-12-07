@@ -13,6 +13,7 @@ import {
   WEIGHT_MEDIUM_14_DAYS,
   WEIGHT_RECENT_7_DAYS,
 } from './constants.ts';
+import { round1, round2, round3 } from './math.ts';
 import type {
   DailyConsumptionRecord,
   DepletionPoint,
@@ -269,16 +270,4 @@ export function computeStockoutForecast(params: {
     historical30d,
     depletionCurve,
   };
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-function round3(n: number): number {
-  return Math.round(n * 1000) / 1000;
 }

@@ -1,6 +1,6 @@
 # MedBridge AI
 
-**Healthcare Supply-Chain Intelligence — *The Last-Mile Healthcare Crisis: Preventing Essential Medicine Stockouts Before They Happen***
+**Healthcare Supply-Chain Intelligence — _The Last-Mile Healthcare Crisis: Preventing Essential Medicine Stockouts Before They Happen_**
 
 MedBridge AI is a predictive, context-aware healthcare supply-chain intelligence platform that prevents essential medicine stockouts and expiry wastage across regional healthcare networks.
 
@@ -36,7 +36,7 @@ flowchart LR
 2. Observe **Medicine X** at **Facility A** (`5 units`, `4.0d CRITICAL`) vs. **Facility B** (`100 units`, `66.7d SURPLUS`, `22.5u expiry risk` on Batch `BX-402`).
 3. Open **Redistribution Hub** to inspect the constraint-verified `Facility B -> Facility A` proposal (`20 units` of Batch `BX-402`, 1-day transit), **Medicine Y** cold-chain transfers (`A -> B` 15u, `A -> C` 10u), and **Medicine Z** transfers (`C -> B`, `C -> A`).
 4. Click **Approve Transfer** as Coordinator to watch inventory, DoS (`4.0d -> 20.0d`), procurement savings, and the immutable Audit Trail update immediately.
-5. Open **What-If Simulator** in the top header to trigger **Monsoon Outbreak (+80% Demand)** or **Supplier Delay (+7d Lead Time)**, or query **AI Copilot** (*"Why is Facility A at risk for Medicine X?"*).
+5. Open **What-If Simulator** in the top header to trigger **Monsoon Outbreak (+80% Demand)** or **Supplier Delay (+7d Lead Time)**, or query **AI Copilot** (_"Why is Facility A at risk for Medicine X?"_).
 
 ## Engineering Highlights
 

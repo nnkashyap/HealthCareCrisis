@@ -32,18 +32,12 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
   }, [snapshot.expiryWatchlist, filterAction, debouncedSearch]);
 
   const totalAtRiskValue = useMemo(
-    () =>
-      Math.round(
-        filteredBatches.reduce((acc, b) => acc + b.atRiskValueUsd, 0) * 100
-      ) / 100,
+    () => Math.round(filteredBatches.reduce((acc, b) => acc + b.atRiskValueUsd, 0) * 100) / 100,
     [filteredBatches]
   );
 
   const totalAtRiskUnits = useMemo(
-    () =>
-      Math.round(
-        filteredBatches.reduce((acc, b) => acc + b.atRiskExpiryUnits, 0) * 10
-      ) / 10,
+    () => Math.round(filteredBatches.reduce((acc, b) => acc + b.atRiskExpiryUnits, 0) * 10) / 10,
     [filteredBatches]
   );
 
@@ -62,20 +56,19 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
             Expiry Intelligence &amp; FEFO Watchlist
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            First-Expired, First-Out sequential batch depletion simulation detecting unused expiry waste before write-off.
+            First-Expired, First-Out sequential batch depletion simulation detecting unused expiry
+            waste before write-off.
           </p>
         </div>
 
         <div className="flex items-center gap-6 font-mono text-xs tabular-nums text-slate-700">
           <div>
-            <span className="text-slate-500">At-Risk Units: </span>
+            <span className="text-slate-600">At-Risk Units: </span>
             <span className="font-semibold text-amber-800">{totalAtRiskUnits}u</span>
           </div>
           <div>
-            <span className="text-slate-500">Exposure Value: </span>
-            <span className="font-semibold text-red-700">
-              ${totalAtRiskValue.toLocaleString()}
-            </span>
+            <span className="text-slate-600">Exposure Value: </span>
+            <span className="font-semibold text-red-700">${totalAtRiskValue.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -95,10 +88,10 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
                 type="button"
                 onClick={() => setFilterAction(btn.id)}
                 aria-pressed={active}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
                     ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {btn.label}
@@ -112,7 +105,7 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
             Search batches by ID, medicine, or facility
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600"
             aria-hidden="true"
           />
           <input
@@ -121,7 +114,7 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
             value={rawSearch}
             onChange={(e) => setRawSearch(e.target.value)}
             placeholder="Filter batch ID, medicine, facility..."
-            className="w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400"
+            className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-500"
           />
         </div>
       </div>
@@ -151,13 +144,27 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
             </caption>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-                <th scope="col" className="px-4 py-3">Batch ID</th>
-                <th scope="col" className="px-4 py-3">Medicine &amp; Facility</th>
-                <th scope="col" className="px-4 py-3 text-right">Expiry Date</th>
-                <th scope="col" className="px-4 py-3 text-right">Batch Qty</th>
-                <th scope="col" className="px-4 py-3 text-right">Est. Consumed</th>
-                <th scope="col" className="px-4 py-3 text-right">At-Risk Waste</th>
-                <th scope="col" className="px-4 py-3">Recommended Action</th>
+                <th scope="col" className="px-4 py-3">
+                  Batch ID
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Medicine &amp; Facility
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Expiry Date
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Batch Qty
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Est. Consumed
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  At-Risk Waste
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Recommended Action
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -184,9 +191,7 @@ export function ExpiryView({ snapshot, onJumpToTransfers }: ExpiryViewProps) {
                             : 'text-slate-500'
                       }`}
                     >
-                      {batch.daysUntilExpiry <= 0
-                        ? 'Expired'
-                        : `${batch.daysUntilExpiry}d left`}
+                      {batch.daysUntilExpiry <= 0 ? 'Expired' : `${batch.daysUntilExpiry}d left`}
                     </p>
                   </td>
                   <td className="px-4 py-3.5 align-top text-right font-mono text-xs tabular-nums text-slate-900">

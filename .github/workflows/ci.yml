@@ -1,0 +1,35 @@
+name: MedBridge AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint + jsx-a11y + TypeScript)
+        run: npm run lint
+
+      - name: Strict Typecheck
+        run: npm run typecheck
+
+      - name: Run Domain, Security & Accessibility Test Suite
+        run: npm test
+
+      - name: Production Build
+        run: npm run build

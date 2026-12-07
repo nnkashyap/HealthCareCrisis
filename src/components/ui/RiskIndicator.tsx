@@ -12,13 +12,7 @@ import type { ExpiryAction, RiskLevel } from '../../domain/types';
  * Accessible non-color-only risk tier indicator (paired icon + explicit label).
  * Rendered cleanly without pill capsule enclosures.
  */
-export function RiskIndicator({
-  level,
-  compact = false,
-}: {
-  level: RiskLevel;
-  compact?: boolean;
-}) {
+export function RiskIndicator({ level, compact = false }: { level: RiskLevel; compact?: boolean }) {
   const config: Record<
     RiskLevel,
     { label: string; textClass: string; Icon: typeof AlertTriangle }

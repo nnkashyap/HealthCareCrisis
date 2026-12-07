@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MessageSquareText, Send, X } from 'lucide-react';
 import type { IntelligenceSnapshot } from '../../domain/types';
 import { querySupplyAssistant } from '../../lib/api';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 interface ChatMessage {
   id: string;
@@ -30,6 +31,7 @@ export function AssistantDrawer({
   onClose,
   onAnnounce,
 }: AssistantDrawerProps) {
+  const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('');
@@ -44,15 +46,7 @@ export function AssistantDrawer({
     },
   ]);
 
-  useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  useFocusTrap(open, drawerRef, onClose, inputRef);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -76,10 +70,7 @@ export function AssistantDrawer({
 
     setError(null);
     setInput('');
-    setMessages((prev) => [
-      ...prev,
-      { id: `u-${Date.now()}`, sender: 'user', text: trimmed },
-    ]);
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, sender: 'user', text: trimmed }]);
     setLoading(true);
 
     try {
@@ -117,28 +108,28 @@ export function AssistantDrawer({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/40"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="assistant-drawer-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <aside className="flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white">
-        {/* Drawer Header */}
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        aria-label="Close Supply Intelligence Copilot overlay"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/40"
+      />
+      <div
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assistant-drawer-title"
+        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white"
+      >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2">
             <MessageSquareText className="h-4 w-4 text-teal-800" aria-hidden="true" />
             <div>
-              <h2
-                id="assistant-drawer-title"
-                className="text-base font-semibold text-slate-900"
-              >
+              <h2 id="assistant-drawer-title" className="text-base font-semibold text-slate-900">
                 Supply Intelligence Copilot
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 {snapshot.datasetName} ·{' '}
                 {snapshot.role === 'COORDINATOR'
                   ? 'Coordinator Scope'
@@ -150,17 +141,14 @@ export function AssistantDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close Supply Intelligence Copilot"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Quick Prompts */}
         <div className="border-b border-slate-200 bg-slate-50 px-5 py-3">
-          <p className="text-[11px] font-semibold text-slate-600">
-            Suggested Context Queries
-          </p>
+          <p className="text-[11px] font-semibold text-slate-700">Suggested Context Queries</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {quickPrompts.map((prompt) => (
               <button
@@ -168,7 +156,7 @@ export function AssistantDrawer({
                 type="button"
                 disabled={loading}
                 onClick={() => void sendQuery(prompt)}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-left text-xs text-slate-700 hover:border-teal-700 hover:text-teal-900 transition-colors"
+                className="min-h-[34px] rounded-md border border-slate-200 bg-white px-2.5 py-1 text-left text-xs text-slate-700 hover:border-teal-700 hover:text-teal-900 transition-colors"
               >
                 {prompt}
               </button>
@@ -176,7 +164,6 @@ export function AssistantDrawer({
           </div>
         </div>
 
-        {/* Message Stream */}
         <div className="flex-1 space-y-4 overflow-y-auto p-5" aria-live="polite">
           {messages.map((msg) => (
             <div
@@ -197,7 +184,7 @@ export function AssistantDrawer({
           ))}
 
           {loading && (
-            <div className="mr-4 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-500">
+            <div className="mr-4 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3 text-xs text-slate-600">
               Analyzing live inventory telemetry...
             </div>
           )}
@@ -210,7 +197,6 @@ export function AssistantDrawer({
           <div ref={bottomRef} />
         </div>
 
-        {/* Input Form + Logistics Disclaimer */}
         <div className="border-t border-slate-200 bg-white p-4">
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <label htmlFor="copilot-query-input" className="sr-only">
@@ -224,23 +210,23 @@ export function AssistantDrawer({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about stockouts, FEFO batches, or transfers..."
-              className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
+              className="min-h-[42px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500"
             />
             <button
               type="submit"
               disabled={loading || input.trim().length < 2}
               aria-label="Send question to copilot"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md bg-teal-700 px-3.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="inline-flex h-[42px] items-center justify-center gap-1.5 rounded-md bg-teal-700 px-3.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Ask</span>
             </button>
           </form>
-          <p className="mt-2 text-[11px] text-slate-500">
+          <p className="mt-2 text-[11px] text-slate-600">
             Decision support for inventory logistics only — not clinical or prescribing advice.
           </p>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }
